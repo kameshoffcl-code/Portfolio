@@ -61,6 +61,7 @@ export function CaseStudyViewer({
   initialProject 
 }: CaseStudyViewerProps) {
   const [currentProject, setCurrentProject] = useState<CaseStudy | null>(initialProject);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const lenisRef = useLenis();
   const viewerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -71,8 +72,9 @@ export function CaseStudyViewer({
     }
   }, [initialProject]);
 
-  // Reset scroll to top when switching projects
+  // Reset scroll to top and close lightbox when switching projects
   useEffect(() => {
+    setLightboxIndex(null);
     if (isOpen && contentRef.current) {
       contentRef.current.scrollTop = 0;
     }
@@ -112,16 +114,24 @@ export function CaseStudyViewer({
     }
   }, [currentIndex]);
 
+  const galleryImages = currentProject?.galleryImages ?? [];
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen || !currentProject) return;
+      if (lightboxIndex !== null) {
+        if (e.key === 'Escape') setLightboxIndex(null);
+        if (e.key === 'ArrowLeft' && lightboxIndex > 0) setLightboxIndex(lightboxIndex - 1);
+        if (e.key === 'ArrowRight' && lightboxIndex < galleryImages.length - 1) setLightboxIndex(lightboxIndex + 1);
+        return;
+      }
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft' && hasPrev) navigate(-1);
       if (e.key === 'ArrowRight' && hasNext) navigate(1);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentProject, hasPrev, hasNext, isOpen, navigate, onClose]);
+  }, [currentProject, galleryImages.length, hasNext, hasPrev, isOpen, lightboxIndex, navigate, onClose]);
 
   const isDevelopmentProcess = (content: unknown): content is CaseStudy['developmentProcess'] => 
     Array.isArray(content) && content.length > 0 && typeof content[0] === 'object' && 'phase' in content[0];
@@ -576,6 +586,85 @@ export function CaseStudyViewer({
                     ))}
                   </motion.div>
                 </motion.article>
+
+                {/* Project Gallery (when multiple screenshots are provided) */}
+                {galleryImages.length > 1 && (
+                  <motion.article variants={sectionVariants} className="relative">
+                    <motion.div
+                      className="flex items-center gap-4 mb-8"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                    >
+                      <motion.span
+                        className="font-mono text-[11px] uppercase tracking-[0.25em] font-semibold"
+                        style={{ color: COLOR_SCHEME.accent }}
+                      >
+                        08
+                      </motion.span>
+                      <motion.h2
+                        className="font-display font-light tracking-tight"
+                        style={{
+                          fontSize: 'clamp(1.75rem, 4vw, 3rem)',
+                          color: COLOR_SCHEME.textPrimary,
+                        }}
+                      >
+                        Project Gallery
+                      </motion.h2>
+                      <div
+                        className="flex-1 h-px"
+                        style={{ background: `linear-gradient(90deg, ${COLOR_SCHEME.accent} 0%, transparent 100%)` }}
+                      />
+                    </motion.div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {galleryImages.map((imgSrc, idx) => {
+                        const caption = currentProject.galleryCaptions?.[idx];
+                        return (
+                          <motion.figure
+                            key={`${currentProject.id}-gallery-${idx}`}
+                            variants={sectionVariants}
+                            className="group rounded-2xl overflow-hidden cursor-zoom-in transition-all duration-300"
+                            style={{
+                              backgroundColor: COLOR_SCHEME.elevated,
+                              border: `1px solid ${COLOR_SCHEME.border}`,
+                            }}
+                            whileHover={{
+                              y: -4,
+                              borderColor: COLOR_SCHEME.accent,
+                              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.35)',
+                            }}
+                            onClick={() => setLightboxIndex(idx)}
+                          >
+                            <div className="relative w-full overflow-hidden bg-white">
+                              <img
+                                src={imgSrc}
+                                alt={caption || `${currentProject.title} screenshot ${idx + 1}`}
+                                loading="lazy"
+                                className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.02]"
+                              />
+                            </div>
+                            {caption && (
+                              <figcaption className="flex items-center gap-3 px-4 py-3">
+                                <span
+                                  className="font-mono text-[10px] uppercase tracking-[0.2em] font-semibold flex-shrink-0"
+                                  style={{ color: COLOR_SCHEME.accent }}
+                                >
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <span
+                                  className="font-body text-xs md:text-sm truncate"
+                                  style={{ color: COLOR_SCHEME.textSecondary }}
+                                >
+                                  {caption}
+                                </span>
+                              </figcaption>
+                            )}
+                          </motion.figure>
+                        );
+                      })}
+                    </div>
+                  </motion.article>
+                )}
               </motion.div>
 
               {/* Action Buttons */}
@@ -632,6 +721,106 @@ export function CaseStudyViewer({
             </motion.div>
           </div>
         </motion.div>
+
+        {/* Fullscreen Screenshot Lightbox */}
+        <AnimatePresence>
+          {lightboxIndex !== null && galleryImages[lightboxIndex] && (
+            <motion.div
+              data-lenis-prevent
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 z-[120] flex flex-col items-center justify-center p-4 md:p-8"
+              style={{ backgroundColor: 'rgba(8, 21, 16, 0.94)', backdropFilter: 'blur(8px)' }}
+              onClick={() => setLightboxIndex(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Screenshot Preview"
+            >
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex(null);
+                }}
+                className="absolute top-6 right-6 z-10 w-11 h-11 rounded-full flex items-center justify-center transition-colors duration-200"
+                style={{
+                  backgroundColor: COLOR_SCHEME.elevated,
+                  border: `1px solid ${COLOR_SCHEME.borderMedium}`,
+                  color: COLOR_SCHEME.textPrimary,
+                }}
+                aria-label="Close screenshot preview"
+              >
+                <X width={20} height={20} />
+              </button>
+
+              {lightboxIndex > 0 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(lightboxIndex - 1);
+                  }}
+                  className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full flex items-center justify-center transition-colors duration-200"
+                  style={{
+                    backgroundColor: COLOR_SCHEME.elevated,
+                    border: `1px solid ${COLOR_SCHEME.borderMedium}`,
+                    color: COLOR_SCHEME.textPrimary,
+                  }}
+                  aria-label="Previous screenshot"
+                >
+                  <ChevronLeft width={22} height={22} />
+                </button>
+              )}
+
+              {lightboxIndex < galleryImages.length - 1 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(lightboxIndex + 1);
+                  }}
+                  className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full flex items-center justify-center transition-colors duration-200"
+                  style={{
+                    backgroundColor: COLOR_SCHEME.elevated,
+                    border: `1px solid ${COLOR_SCHEME.borderMedium}`,
+                    color: COLOR_SCHEME.textPrimary,
+                  }}
+                  aria-label="Next screenshot"
+                >
+                  <ChevronRight width={22} height={22} />
+                </button>
+              )}
+
+              <motion.img
+                key={galleryImages[lightboxIndex]}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.25 }}
+                src={galleryImages[lightboxIndex]}
+                alt={currentProject.galleryCaptions?.[lightboxIndex] || `${currentProject.title} screenshot ${lightboxIndex + 1}`}
+                className="max-w-[92vw] max-h-[82vh] w-auto h-auto rounded-xl shadow-2xl object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+
+              <div className="mt-4 flex items-center gap-4 text-center px-4">
+                <span
+                  className="font-mono text-xs"
+                  style={{ color: COLOR_SCHEME.accent }}
+                >
+                  {String(lightboxIndex + 1).padStart(2, '0')} / {String(galleryImages.length).padStart(2, '0')}
+                </span>
+                {currentProject.galleryCaptions?.[lightboxIndex] && (
+                  <span
+                    className="font-body text-sm"
+                    style={{ color: COLOR_SCHEME.textPrimary }}
+                  >
+                    {currentProject.galleryCaptions[lightboxIndex]}
+                  </span>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </AnimatePresence>
   );

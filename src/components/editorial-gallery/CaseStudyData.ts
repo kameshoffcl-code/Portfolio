@@ -4,7 +4,12 @@ import facultyDashboardImage from '@/assets/images/faculty_ai_dashboard.webp';
 import portfolioImage from '@/assets/images/portfolio.webp';
 import studentManagementImage from '@/assets/images/student_management.jpg';
 import smartmarinerImage from '@/assets/images/smartmariner.jpg';
-import digitalMarketingImage from '@/assets/images/digital_marketing_dashboard.jpg';
+import dmExecutiveKpis from '@/assets/images/digital-marketing/01-executive-kpis.png';
+import dmAutomatedInsights from '@/assets/images/digital-marketing/02-automated-insights.png';
+import dmPerformanceTrend from '@/assets/images/digital-marketing/03-performance-trend.png';
+import dmChannelAcquisition from '@/assets/images/digital-marketing/04-channel-acquisition.png';
+import dmLandingPageCro from '@/assets/images/digital-marketing/05-landing-page-cro.png';
+import dmCampaignAttribution from '@/assets/images/digital-marketing/06-campaign-attribution.png';
 import jarvisImage from '@/assets/images/jarvis_assistant.jpg';
 
 export interface CaseStudyContent extends ProjectData {
@@ -25,6 +30,7 @@ export interface CaseStudyContent extends ProjectData {
   liveUrl?: string;
   heroImage?: string;
   galleryImages?: string[];
+  galleryCaptions?: string[];
 }
 
 export const CASE_STUDIES: Record<string, CaseStudyContent> = {
@@ -263,7 +269,7 @@ export const CASE_STUDIES: Record<string, CaseStudyContent> = {
     category: 'Data Analytics • BI',
     tech: ['Python', 'Flask', 'Chart.js', 'GA4'],
     description: 'Interactive digital marketing performance dashboard using Google Analytics 4 and Looker Studio principles.',
-    imageSrc: digitalMarketingImage,
+    imageSrc: dmExecutiveKpis,
     link: '#canvas-06',
     cta: 'Explore Case Study',
     type: 'image',
@@ -293,8 +299,23 @@ export const CASE_STUDIES: Record<string, CaseStudyContent> = {
       { metric: 'Executive KPI Cards', value: '8 with period deltas' },
       { metric: 'GA4 API Support', value: 'Data API v1beta ready' },
     ],
-    heroImage: digitalMarketingImage,
-    galleryImages: [digitalMarketingImage],
+    heroImage: dmExecutiveKpis,
+    galleryImages: [
+      dmExecutiveKpis,
+      dmAutomatedInsights,
+      dmPerformanceTrend,
+      dmChannelAcquisition,
+      dmLandingPageCro,
+      dmCampaignAttribution,
+    ],
+    galleryCaptions: [
+      'Executive KPI Scorecards & Marketing Acquisition Pipeline',
+      'Automated Marketing Intelligence & Strategic Findings',
+      'Performance Trend Over Time',
+      'Marketing Channel Acquisition Analysis',
+      'Landing Page Performance & Conversion Rate Optimization (CRO)',
+      'Media Attribution & Campaign ROI / ROAS Breakdown',
+    ],
   },
   'canvas-07': {
     id: 'canvas-07',

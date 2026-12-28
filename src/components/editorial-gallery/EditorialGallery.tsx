@@ -11,7 +11,7 @@ import facultyDashboardImage from '@/assets/images/faculty_ai_dashboard.webp';
 import portfolioImage from '@/assets/images/portfolio.webp';
 import studentManagementImage from '@/assets/images/student_management.jpg';
 import smartmarinerImage from '@/assets/images/smartmariner.jpg';
-import digitalMarketingImage from '@/assets/images/digital_marketing_dashboard.jpg';
+import digitalMarketingImage from '@/assets/images/digital-marketing/01-executive-kpis.png';
 import jarvisImage from '@/assets/images/jarvis_assistant.jpg';
 
 const PROJECTS: ProjectData[] = [
