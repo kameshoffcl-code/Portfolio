@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { caseStudies } from './CaseStudyData';
 import type { CaseStudy } from './CaseStudyData';
+import { useLenis } from '@/components/layout/SmoothScroll';
 
 const GitHubIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -60,7 +61,7 @@ export function CaseStudyViewer({
   initialProject 
 }: CaseStudyViewerProps) {
   const [currentProject, setCurrentProject] = useState<CaseStudy | null>(initialProject);
-  const scrollYRef = useRef(0);
+  const lenisRef = useLenis();
   const viewerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -70,33 +71,36 @@ export function CaseStudyViewer({
     }
   }, [initialProject]);
 
+  // Reset scroll to top when switching projects
+  useEffect(() => {
+    if (isOpen && contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [isOpen, currentProject?.id]);
+
   // Find current project index for navigation
   const currentIndex = currentProject ? caseStudies.findIndex((p) => p.id === currentProject.id) : -1;
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < caseStudies.length - 1;
 
-  // Lock scroll when open
+  // Lock background page scroll while keeping internal viewer scroll active
   useEffect(() => {
-    if (isOpen) {
-      scrollYRef.current = window.scrollY;
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollYRef.current}px`;
-      document.body.style.width = '100%';
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      document.body.style.overflow = '';
-      window.scrollTo(0, scrollYRef.current);
-    }
+    if (!isOpen) return;
+
+    const lenis = lenisRef?.current;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+
+    lenis?.stop();
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
     return () => {
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      lenis?.start();
     };
-  }, [isOpen]);
+  }, [isOpen, lenisRef]);
 
   // Handle keyboard navigation
   const navigate = useCallback((direction: number) => {
@@ -191,6 +195,7 @@ export function CaseStudyViewer({
     <AnimatePresence mode="wait">
       <motion.div
         ref={viewerRef}
+        data-lenis-prevent
         initial="hidden"
         animate="visible"
         exit="exit"
@@ -341,6 +346,7 @@ export function CaseStudyViewer({
         {/* Main Content - Scrollable */}
         <motion.div
           ref={contentRef}
+          data-lenis-prevent
           className="absolute inset-0 overflow-y-auto overscroll-contain"
           style={{ scrollPaddingTop: '120px', scrollPaddingBottom: '120px' }}
           initial="hidden"

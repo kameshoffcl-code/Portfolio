@@ -1,8 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePrefersReducedMotion, useIsLowEnd } from '@/hooks/use-device-capability';
+
+const LenisContext = createContext<React.RefObject<Lenis | null> | null>(null);
+
+export const useLenis = () => useContext(LenisContext);
 
 interface SmoothScrollProps {
   children: React.ReactNode;
@@ -43,6 +47,7 @@ export const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
 
       return () => {
         lenis.destroy();
+        lenisRef.current = null;
         gsap.ticker.remove(updatePhysics);
       };
     });
@@ -52,7 +57,11 @@ export const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
     };
   }, [prefersReducedMotion, isLowEnd]);
 
-  return <>{children}</>;
+  return (
+    <LenisContext.Provider value={lenisRef}>
+      {children}
+    </LenisContext.Provider>
+  );
 };
 
 export default SmoothScroll;
