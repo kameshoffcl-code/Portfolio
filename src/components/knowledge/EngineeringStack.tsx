@@ -121,7 +121,7 @@ const StackRow: React.FC<StackRowProps> = ({
     return () => window.removeEventListener('resize', calculateRepetitions);
   }, [technologies]);
 
-  // Set up GSAP horizontal loop animation for marquee
+  // Set up GSAP horizontal loop animation for marquee (paused until hovered)
   useEffect(() => {
     const setupMarquee = () => {
       if (!marqueeInnerRef.current) return;
@@ -139,6 +139,7 @@ const StackRow: React.FC<StackRowProps> = ({
         duration: 15,
         ease: 'none',
         repeat: -1,
+        paused: true,
       });
     };
 
@@ -155,6 +156,7 @@ const StackRow: React.FC<StackRowProps> = ({
     if (!rowRef.current || !marqueeRef.current || !marqueeInnerRef.current) return;
     const rect = ev.currentTarget.getBoundingClientRect();
     const edge = ev.clientY - rect.top < rect.height / 2 ? 'top' : 'bottom';
+    animationRef.current?.play();
 
     gsap.timeline({ defaults: animationDefaults })
       .set(marqueeRef.current, { y: edge === 'top' ? '-101%' : '101%' }, 0)
@@ -167,7 +169,12 @@ const StackRow: React.FC<StackRowProps> = ({
     const rect = ev.currentTarget.getBoundingClientRect();
     const edge = ev.clientY - rect.top < rect.height / 2 ? 'top' : 'bottom';
 
-    gsap.timeline({ defaults: animationDefaults })
+    gsap.timeline({
+      defaults: animationDefaults,
+      onComplete: () => {
+        animationRef.current?.pause();
+      },
+    })
       .to(marqueeRef.current, { y: edge === 'top' ? '-101%' : '101%' }, 0)
       .to(marqueeInnerRef.current, { y: edge === 'top' ? '101%' : '-101%' }, 0);
   };

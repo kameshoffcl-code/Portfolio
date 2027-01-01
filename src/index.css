@@ -156,17 +156,22 @@ h1, h2, h3, h4, h5, h6 {
   max-width: 1280px;
   margin: 0 auto;
   padding: 1.5rem 2rem; /* py-6 at top */
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              border-radius 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              max-width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              padding 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .navbar .logo-wrapper {
   gap: 16px;
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: gap 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .navbar .logo-img {
   height: 72px; /* Prominent size at top */
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Scrolled Floating Pill State */
@@ -296,10 +301,8 @@ html.lenis, html.lenis body {
 
 /* Premium 3D Perspective Image Hover Effect */
 .panel-image-wrapper {
-  perspective: 1200px;
-  transform-style: preserve-3d;
   box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.4);
-  transition: box-shadow 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .panel-image-wrapper:hover {
@@ -307,13 +310,12 @@ html.lenis, html.lenis body {
 }
 
 .panel-image-wrapper img {
-  transform: rotateY(-3deg) rotateX(1.5deg) scale(0.99);
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  backface-visibility: hidden;
+  transform: scale(0.99);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .panel-image-wrapper:hover img {
-  transform: rotateY(0deg) rotateX(0deg) scale(1.03) translateZ(10px);
+  transform: scale(1.03);
 }
 
 /* ═══════════════════════════════════════════════
@@ -325,9 +327,14 @@ html.lenis, html.lenis body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  will-change: transform;
   background-repeat: repeat-x;
   background-size: 200% 100%;
+  animation-play-state: paused;
+}
+
+.footer-reveal.is-in-view .footer-cloud {
+  will-change: transform;
+  animation-play-state: running;
 }
 
 /* Layer 1: large, slow, warm-tinted clouds */
@@ -392,6 +399,11 @@ html.lenis, html.lenis body {
   background: radial-gradient(ellipse at center, rgba(212, 190, 114, 0.03) 0%, transparent 65%);
   pointer-events: none;
   animation: footer-glow-pulse 8s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.footer-reveal.is-in-view::after {
+  animation-play-state: running;
 }
 
 @keyframes footer-glow-pulse {

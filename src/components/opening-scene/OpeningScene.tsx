@@ -92,7 +92,7 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({ isRevealed = true })
         <div
           ref={videoWrapperRef}
           className="absolute inset-0 w-full h-full object-cover z-0 origin-center bg-[#1A2B22] overflow-hidden"
-          style={{ willChange: 'transform, border-radius' }}
+          style={{ willChange: 'transform' }}
         >
           {/* Static Fallback Image - Shown until video begins playing */}
           {!isVideoPlaying && (

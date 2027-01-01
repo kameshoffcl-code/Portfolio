@@ -41,12 +41,12 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []);
 
-  // Initialize immediately on high-end, defer on low-end
+  // Only initialize the 4.8MB audio file when sound is actually enabled
   useEffect(() => {
-    if (!isLowEnd) {
+    if (!isMuted && !isLowEnd) {
       initializeAudio();
     }
-  }, [isLowEnd, initializeAudio]);
+  }, [isMuted, isLowEnd, initializeAudio]);
 
   // Handle play/mute transitions with GSAP volume fade
   useEffect(() => {

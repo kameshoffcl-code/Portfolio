@@ -211,18 +211,18 @@ const LineSidebar = ({
             {showMarker && (
               <span
                 aria-hidden="true"
-                className={`absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px w-[length:var(--marker-length)] origin-left rounded-full transition-[transform,opacity,box-shadow,background-color] duration-500 ${
+                className={`absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px w-[length:var(--marker-length)] origin-left rounded-full ${
                   activeIndex === index
-                    ? '[background-color:var(--accent-color)] opacity-100 [box-shadow:0_0_24px_var(--accent-color)] [transform:translateY(-50%)_scaleX(1.9)]'
-                    : '[background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [box-shadow:0_0_calc(6px+var(--effect,0)*18px)_color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*72%),transparent)] [opacity:calc(0.45+var(--effect,0)*0.75)] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.95))]'
+                    ? '[background-color:var(--accent-color)] opacity-100 [box-shadow:0_0_16px_var(--accent-color)] [transform:translateY(-50%)_scaleX(1.9)] transition-[opacity,box-shadow,background-color] duration-300'
+                    : '[background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [opacity:calc(0.45+var(--effect,0)*0.55)] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.95))]'
                 }`}
               />
             )}
             <span
-              className={`relative inline-flex items-baseline leading-[1.2] transition-[transform,filter,color] duration-500 [font-size:var(--font-size)] ${
+              className={`relative inline-flex items-baseline leading-[1.2] [font-size:var(--font-size)] ${
                 activeIndex === index
-                  ? 'text-accent [filter:drop-shadow(0_0_14px_var(--accent-color))] [transform:translateX(calc(var(--max-shift)*1.3))]'
-                  : '[color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [filter:drop-shadow(0_0_calc(var(--effect,0)*10px)_color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*65%),transparent))] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))]'
+                  ? 'text-accent [transform:translateX(calc(var(--max-shift)*1.3))] transition-colors duration-300'
+                  : '[color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))]'
               }`}
             >
               {showIndex && (

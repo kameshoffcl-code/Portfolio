@@ -52,6 +52,9 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
   const spinTl = useRef<gsap.core.Timeline | null>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const containingBlockRef = useRef<HTMLElement | null>(null);
+  const containingOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const quickXRef = useRef<gsap.QuickToFunc | null>(null);
+  const quickYRef = useRef<gsap.QuickToFunc | null>(null);
 
   const isActiveRef = useRef(false);
   const targetCornerPositionsRef = useRef<{ x: number; y: number }[] | null>(null);
@@ -70,9 +73,10 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
   const constants = useMemo(() => ({ borderWidth: 1.5, cornerSize: 12 }), []);
 
   const moveCursor = useCallback((x: number, y: number) => {
-    if (!cursorRef.current) return;
-    const { x: offsetX, y: offsetY } = getContainingBlockOffset(containingBlockRef.current);
-    gsap.to(cursorRef.current, { x: x - offsetX, y: y - offsetY, duration: 0.1, ease: 'power3.out' });
+    if (!quickXRef.current || !quickYRef.current) return;
+    const { x: offsetX, y: offsetY } = containingOffsetRef.current;
+    quickXRef.current(x - offsetX);
+    quickYRef.current(y - offsetY);
   }, []);
 
   useEffect(() => {
@@ -85,9 +89,21 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
 
     const cursor = cursorRef.current;
     cornersRef.current = cursor.querySelectorAll<HTMLDivElement>('.target-cursor-corner');
+    const cornerElements = Array.from(cornersRef.current);
 
-    containingBlockRef.current = getContainingBlock(cursor);
-    const getOffset = () => getContainingBlockOffset(containingBlockRef.current);
+    const updateOffset = () => {
+      containingBlockRef.current = getContainingBlock(cursor);
+      containingOffsetRef.current = getContainingBlockOffset(containingBlockRef.current);
+      return containingOffsetRef.current;
+    };
+    const getOffset = () => containingOffsetRef.current;
+
+    quickXRef.current = gsap.quickTo(cursor, 'x', { duration: 0.1, ease: 'power3.out' });
+    quickYRef.current = gsap.quickTo(cursor, 'y', { duration: 0.1, ease: 'power3.out' });
+    const cornerQuickTo = cornerElements.map((corner) => ({
+      x: gsap.quickTo(corner, 'x', { duration: parallaxOn ? 0.12 : 0.01, ease: 'power1.out' }),
+      y: gsap.quickTo(corner, 'y', { duration: parallaxOn ? 0.12 : 0.01, ease: 'power1.out' }),
+    }));
 
     let activeTarget: Element | null = null;
     let currentLeaveHandler: (() => void) | null = null;
@@ -100,7 +116,7 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
       currentLeaveHandler = null;
     };
 
-    const initialOffset = getOffset();
+    const initialOffset = updateOffset();
     gsap.set(cursor, {
       xPercent: -50,
       yPercent: -50,
@@ -120,36 +136,30 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
     createSpinTimeline();
 
     const tickerFn = () => {
-      if (!targetCornerPositionsRef.current || !cursorRef.current || !cornersRef.current) {
+      if (!targetCornerPositionsRef.current || !cursorRef.current || cornerElements.length === 0) {
         return;
       }
       const strength = activeStrengthRef.current.current;
       if (strength === 0) return;
       const cursorX = gsap.getProperty(cursorRef.current, 'x') as number;
       const cursorY = gsap.getProperty(cursorRef.current, 'y') as number;
-      const corners = Array.from(cornersRef.current);
-      corners.forEach((corner, i) => {
+      for (let i = 0; i < cornerElements.length; i++) {
+        const corner = cornerElements[i];
         const currentX = gsap.getProperty(corner, 'x') as number;
         const currentY = gsap.getProperty(corner, 'y') as number;
-        const targetX = targetCornerPositionsRef.current![i].x - cursorX;
-        const targetY = targetCornerPositionsRef.current![i].y - cursorY;
+        const targetX = targetCornerPositionsRef.current[i].x - cursorX;
+        const targetY = targetCornerPositionsRef.current[i].y - cursorY;
         const finalX = currentX + (targetX - currentX) * strength;
         const finalY = currentY + (targetY - currentY) * strength;
-        const duration = strength >= 0.99 ? (parallaxOn ? 0.2 : 0) : 0.05;
-        gsap.to(corner, {
-          x: finalX,
-          y: finalY,
-          duration: duration,
-          ease: duration === 0 ? 'none' : 'power1.out',
-          overwrite: 'auto'
-        });
-      });
+        cornerQuickTo[i].x(finalX);
+        cornerQuickTo[i].y(finalY);
+      }
     };
 
     tickerFnRef.current = tickerFn;
 
     const moveHandler = (e: MouseEvent) => moveCursor(e.clientX, e.clientY);
-    window.addEventListener('mousemove', moveHandler);
+    window.addEventListener('mousemove', moveHandler, { passive: true });
 
     const scrollHandler = () => {
       if (!activeTarget || !cursorRef.current) return;
@@ -316,9 +326,9 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
     window.addEventListener('mouseover', enterHandler as EventListener);
 
     const resizeHandler = () => {
-      containingBlockRef.current = getContainingBlock(cursor);
+      updateOffset();
     };
-    window.addEventListener('resize', resizeHandler);
+    window.addEventListener('resize', resizeHandler, { passive: true });
 
     return () => {
       if (tickerFnRef.current) {
@@ -343,6 +353,8 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
       document.body.style.cursor = originalCursor;
       isActiveRef.current = false;
       targetCornerPositionsRef.current = null;
+      quickXRef.current = null;
+      quickYRef.current = null;
       // Use a local reference to avoid stale closure in cleanup
       // eslint-disable-next-line react-hooks/exhaustive-deps
       const strengthRef = activeStrengthRef.current;
@@ -383,23 +395,23 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
     >
       <div
         ref={dotRef}
-        className="absolute top-1/2 left-1/2 w-1.5 h-1.5 rounded-full -translate-x-1/2 -translate-y-1/2 transition-colors duration-150"
+        className="absolute top-1/2 left-1/2 w-1.5 h-1.5 rounded-full -translate-x-1/2 -translate-y-1/2"
         style={{ willChange: 'transform', backgroundColor: cursorColor }}
       />
       <div
-        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] -translate-x-[150%] -translate-y-[150%] border-r-0 border-b-0 transition-colors duration-150"
+        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] -translate-x-[150%] -translate-y-[150%] border-r-0 border-b-0"
         style={{ willChange: 'transform', borderColor: cursorColor }}
       />
       <div
-        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] translate-x-1/2 -translate-y-[150%] border-l-0 border-b-0 transition-colors duration-150"
+        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] translate-x-1/2 -translate-y-[150%] border-l-0 border-b-0"
         style={{ willChange: 'transform', borderColor: cursorColor }}
       />
       <div
-        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] translate-x-1/2 translate-y-1/2 border-l-0 border-t-0 transition-colors duration-150"
+        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] translate-x-1/2 translate-y-1/2 border-l-0 border-t-0"
         style={{ willChange: 'transform', borderColor: cursorColor }}
       />
       <div
-        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] -translate-x-[150%] translate-y-1/2 border-r-0 border-t-0 transition-colors duration-150"
+        className="target-cursor-corner absolute top-1/2 left-1/2 w-3 h-3 border-[1.5px] -translate-x-[150%] translate-y-1/2 border-r-0 border-t-0"
         style={{ willChange: 'transform', borderColor: cursorColor }}
       />
     </div>

@@ -9,93 +9,81 @@ interface CaseStudyCardProps {
   layoutId: string;
 }
 
-/* ─── Case Study Card with Layout Animation ─── */
+/* ─── Case Study Card ─── */
 export const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ 
   project, 
-  onClick, 
-  layoutId 
+  onClick,
 }) => {
   const isTextDown = project.textPosition === 'down';
   const isTextOnly = project.type === 'text';
 
   const caption = (
-    <motion.div
-      layoutId={`${layoutId}-caption`}
+    <div
       className={`flex flex-col opacity-75 group-hover:opacity-100 transition-opacity duration-300 ${isTextDown ? 'mt-8' : 'mb-8'}`}
     >
-      <motion.span
-        layoutId={`${layoutId}-category`}
+      <span
         className="panel-category text-[11px] uppercase tracking-[0.25em] text-neutral/60 font-semibold mb-2 block"
       >
         {project.category}
-      </motion.span>
-      <motion.h3
-        layoutId={`${layoutId}-title`}
+      </span>
+      <h3
         className="panel-title font-display text-2xl md:text-3xl lg:text-4xl text-neutral font-medium tracking-wide uppercase leading-tight"
       >
         {project.title}
-      </motion.h3>
+      </h3>
       {project.tech && project.tech.length > 0 && (
-        <motion.span
-          layoutId={`${layoutId}-tech`}
+        <span
           className="panel-tech text-xs sm:text-sm tracking-wider text-neutral/50 font-body mt-4 uppercase font-medium block"
         >
           {project.tech.join(' • ')}
-        </motion.span>
+        </span>
       )}
       {project.description && (
-        <motion.p
-          layoutId={`${layoutId}-desc`}
+        <p
           className="panel-desc text-sm md:text-base text-neutral/60 font-body mt-5 max-w-[340px] leading-relaxed"
         >
           {project.description}
-        </motion.p>
+        </p>
       )}
-    </motion.div>
+    </div>
   );
 
   if (isTextOnly) {
     return (
       <motion.div
-        layoutId={layoutId}
         className={`panel flex-shrink-0 flex flex-col justify-center items-start text-left p-8 bg-surface/10 border border-neutral/5 rounded-sm group ${project.widthClass} ${project.alignClass} ${project.marginClass}`}
         onClick={onClick}
         whileHover={{ y: -4, transition: { duration: 0.3 } }}
         whileTap={{ scale: 0.98 }}
         style={{ cursor: 'pointer' }}
       >
-        <motion.span
-          layoutId={`${layoutId}-category`}
+        <span
           className="text-[10px] uppercase tracking-[0.3em] text-accent font-semibold mb-6 block"
         >
           {project.category}
-        </motion.span>
-        <motion.h3
-          layoutId={`${layoutId}-title`}
+        </span>
+        <h3
           className="font-display text-3xl md:text-5xl text-neutral font-light leading-[1.1]"
         >
           {project.title}
-        </motion.h3>
-        <motion.p
-          layoutId={`${layoutId}-desc`}
+        </h3>
+        <p
           className="font-body text-sm text-neutral/50 leading-relaxed mt-6 max-w-sm"
         >
           {project.description}
-        </motion.p>
-        <motion.a
-          layoutId={`${layoutId}-cta`}
+        </p>
+        <span
           className="cursor-target font-body text-sm text-neutral/60 group-hover:text-neutral hover:underline inline-flex items-center gap-2 transition-colors duration-200 mt-8"
         >
           {project.cta}
           <ArrowRight width={12} height={12} />
-        </motion.a>
+        </span>
       </motion.div>
     );
   }
 
   return (
     <motion.div
-      layoutId={layoutId}
       className={`panel flex-shrink-0 flex flex-col group ${project.widthClass} ${project.alignClass} ${project.marginClass}`}
       onClick={onClick}
       whileHover={{ y: -4, transition: { duration: 0.3 } }}
@@ -105,23 +93,21 @@ export const CaseStudyCard: React.FC<CaseStudyCardProps> = ({
       {!isTextDown && caption}
       
       {/* Image Container */}
-      <motion.div
-        layoutId={`${layoutId}-hero`}
+      <div
         className="relative w-full rounded-2xl overflow-hidden bg-surface/20 aspect-[4/5] sm:aspect-auto"
       >
-        <motion.img
-          layoutId={`${layoutId}-image`}
+        <img
           src={project.imageSrc}
           alt={project.title}
           loading={project.priority ? 'eager' : 'lazy'}
           fetchPriority={project.priority ? 'high' : 'auto'}
           decoding="async"
-          className="panel-image w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 rounded-xl transition-filter duration-700"
+          className="panel-image w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 rounded-xl transition-[filter] duration-500"
         />
-        <motion.div
+        <div
           className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500 pointer-events-none rounded-xl"
         />
-      </motion.div>
+      </div>
 
       {isTextDown && caption}
     </motion.div>

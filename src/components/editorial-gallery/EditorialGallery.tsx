@@ -350,28 +350,11 @@ export const EditorialGallery: React.FC = () => {
   // Preload images
   useEffect(() => {
     const imageProjects = PROJECTS.filter((project) => project.type === 'image' && project.imageSrc);
-    const preloadLinks: HTMLLinkElement[] = [];
-
     imageProjects.forEach((project) => {
       const img = new Image();
       img.decoding = 'async';
       img.src = project.imageSrc;
-
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'image';
-      link.href = project.imageSrc;
-      document.head.appendChild(link);
-      preloadLinks.push(link);
     });
-
-    return () => {
-      preloadLinks.forEach((link) => {
-        if (link.parentNode) {
-          link.parentNode.removeChild(link);
-        }
-      });
-    };
   }, []);
 
   // Horizontal scroll animation - always enabled, matchMedia in animation handles desktop vs mobile
@@ -443,7 +426,7 @@ export const EditorialGallery: React.FC = () => {
           </div>
 
           {/* Progress Indicator */}
-          <div className="hidden sm:flex fixed bottom-8 right-8 z-40 items-center gap-3 font-body text-xs text-neutral/50 pointer-events-none select-none" style={{ mixBlendMode: 'difference' }}>
+          <div className="hidden sm:flex fixed bottom-8 right-8 z-40 items-center gap-3 font-body text-xs text-neutral/70 pointer-events-none select-none">
             <span className="text-neutral font-semibold text-sm tabular-nums">
               {String(activeIndex + 1).padStart(2, '0')}
             </span>
@@ -513,7 +496,7 @@ export const EditorialGallery: React.FC = () => {
           </div>
 
           {/* Progress Indicator */}
-          <div className="hidden sm:flex fixed bottom-8 right-8 z-40 items-center gap-3 font-body text-xs text-neutral/50 pointer-events-none select-none" style={{ mixBlendMode: 'difference' }}>
+          <div className="hidden sm:flex fixed bottom-8 right-8 z-40 items-center gap-3 font-body text-xs text-neutral/70 pointer-events-none select-none">
             <span className="text-neutral font-semibold text-sm tabular-nums">
               {String(activeIndex + 1).padStart(2, '0')}
             </span>
@@ -539,7 +522,6 @@ export const EditorialGallery: React.FC = () => {
         ref={containerRef}
         className="relative w-full bg-transparent overflow-hidden"
         id="editorial-gallery"
-        style={{ willChange: 'transform', transform: 'translateZ(0)' }}
       >
         {/* Background Connecting Path (SVG) */}
         <div className="absolute inset-0 pointer-events-none opacity-20">
@@ -585,7 +567,6 @@ export const EditorialGallery: React.FC = () => {
                 style={{
                   opacity: activeIndex === idx ? 1 : 0.6,
                   transition: 'opacity 500ms ease',
-                  willChange: 'opacity',
                 }}
               >
                 <CaseStudyCard
@@ -599,8 +580,7 @@ export const EditorialGallery: React.FC = () => {
         </div>
 
         {/* Progress Indicator — Bottom Right */}
-        <div className="hidden md:flex fixed bottom-8 right-8 z-40 items-center gap-3 font-body text-xs text-neutral/50 pointer-events-none select-none"
-             style={{ mixBlendMode: 'difference' }}>
+        <div className="hidden md:flex fixed bottom-8 right-8 z-40 items-center gap-3 font-body text-xs text-neutral/70 pointer-events-none select-none">
           <span className="text-neutral font-semibold text-sm tabular-nums">
             {String(activeIndex + 1).padStart(2, '0')}
           </span>

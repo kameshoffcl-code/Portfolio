@@ -4,6 +4,7 @@ import heroFallback from '@/assets/hero_fallback.jpg';
 
 export const Conversation: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -16,6 +17,17 @@ export const Conversation: React.FC = () => {
   const wordRef = useRef<HTMLDivElement>(null);
   const fadeContentRef = useRef<HTMLDivElement>(null);
   const footerLinksRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setFooterVisible(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!sectionRef.current || !footerRef.current || !wordRef.current || !fadeContentRef.current || !footerLinksRef.current) return;
@@ -152,7 +164,7 @@ export const Conversation: React.FC = () => {
           ═══════════════════════════════════════════════ */}
       <footer
         ref={footerRef}
-        className="footer-reveal relative w-full min-h-screen bg-[#0B1C16] overflow-hidden flex flex-col justify-between items-center"
+        className={`footer-reveal relative w-full min-h-screen bg-[#0B1C16] overflow-hidden flex flex-col justify-between items-center ${footerVisible ? 'is-in-view' : ''}`}
       >
         {/* Atmospheric background — subtle radial glow */}
         <div

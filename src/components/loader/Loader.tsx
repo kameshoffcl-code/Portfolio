@@ -160,13 +160,7 @@ const Loader: React.FC<LoaderProps> = ({ onExitComplete }) => {
           muted
           playsInline
           preload="auto"
-          ref={(el) => {
-            if (el) {
-              el.muted = true;
-              el.defaultMuted = true;
-              el.play().catch(() => {});
-            }
-          }}
+          ref={preloadVideoRef}
           className="absolute inset-0 h-full w-full object-cover opacity-72"
         >
           <source src={heroVideo} type="video/webm" />
@@ -342,16 +336,6 @@ const Loader: React.FC<LoaderProps> = ({ onExitComplete }) => {
         </AnimatePresence>
       </div>
 
-      <video
-        ref={preloadVideoRef}
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        className="absolute h-0 w-0 opacity-0"
-      >
-        <source src={heroVideo} type="video/webm" />
-      </video>
     </motion.div>
   );
 };

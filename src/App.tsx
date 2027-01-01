@@ -16,12 +16,13 @@ import { AnimatePresence } from 'framer-motion';
 
 export const App: React.FC = () => {
   const mainRef = useRef<HTMLElement>(null);
+  const bgBackdropRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState(0);
   const [showLoader, setShowLoader] = useState(true);
 
   useGSAP(() => {
-    if (!mainRef.current) return;
-    const cleanup = initBackgroundTransitions(mainRef.current);
+    if (!bgBackdropRef.current) return;
+    const cleanup = initBackgroundTransitions(bgBackdropRef.current);
     return () => {
       cleanup();
     };
@@ -100,8 +101,16 @@ export const App: React.FC = () => {
         className="fixed left-8 top-1/2 -translate-y-1/2 z-40 hidden xl:flex"
       />
 
+      {/* Fixed viewport backdrop for smooth color transitions without full-page repaints */}
+      <div
+        ref={bgBackdropRef}
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{ backgroundColor: '#1A2B22' }}
+      />
+
       {/* Experience Pipeline: Hero → Work → About → Skills → Contact */}
-      <main ref={mainRef} className="relative w-full min-h-screen" style={{ backgroundColor: '#1A2B22' }}>
+      <main ref={mainRef} className="relative w-full min-h-screen bg-transparent">
         <>
           <OpeningScene isRevealed={!showLoader} />
           <EditorialGallery />

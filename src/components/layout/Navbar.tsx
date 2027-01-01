@@ -62,7 +62,6 @@ export const Navbar: React.FC = () => {
               src={logoImg}
               alt="Kamesh R Logo"
               className="logo-img w-auto object-contain"
-              style={{ willChange: 'height' }}
             />
             <span className="font-semibold text-lg tracking-wide font-body text-[#F5F0DE]">
               Kamesh R
