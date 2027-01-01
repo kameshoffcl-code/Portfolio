@@ -21,7 +21,7 @@ const Word: React.FC<WordProps> = ({ children, progress, range, textClassName = 
   const opacity = useTransform(progress, range, [0, 1]);
 
   return (
-    <span className={`relative mt-[12px] mr-1 ${textClassName}`}>
+    <span className={`relative mt-[12px] mr-[0.25em] last:mr-0 ${textClassName}`}>
       <span className="absolute opacity-20">{children}</span>
       <motion.span style={{ opacity }}>{children}</motion.span>
     </span>
